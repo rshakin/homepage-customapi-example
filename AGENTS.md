@@ -9,7 +9,7 @@ status service  ->  flat JSON  ->  customapi widget  ->  custom.js reads the ren
 (your code,         (/status)      (Homepage's server    (the .service-block elements         (hx- classes,
  read-only)                         fetches it)           Homepage already drew; no fetch)     colour variables)
 ```
-1. A small **status service** calls the real system's API with a read-only credential and serves one flat JSON document on a local port.
+1. A small **status service** runs all the time as a systemd service: a background loop calls the real system's API (GET only, read-only credential) every few seconds, tidies the answer, keeps the latest copy in memory and serves it at once as one flat JSON document on a local port. A slow source therefore cannot freeze the card, and secrets stay in the service's env file, not in Homepage. If no good value exists it publishes null, never a fake number. The plain-language version for humans is in `README.md` ("How it works").
 2. Homepage's `customapi` widget fetches that URL on its `refreshInterval` and prints one value box per mapping (`.service-block` with a `.service-block-label` and a `.service-block-value`).
 3. **custom.js never fetches.** It finds the box by its label, reads the value text, draws bars/squares/popup, and redraws after Homepage rewrites the value (MutationObserver).
 4. **custom.css** colours and lays it out. Values can be packed into one text field (`U,name,36;W,name2,57`): one widget field, any number of items.

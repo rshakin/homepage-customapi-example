@@ -4,6 +4,34 @@ All data is invented, except that the GPU example (`examples/gpu-card/fixtures/r
 
 ![result](screenshot.png)  (also `screenshot-no-popup.png`)
 
+## How it works (in plain words)
+```
+source (an API or a command)
+   -> status script (a tiny web server, run as a systemd service)
+   -> JSON page  (http://127.0.0.1:8700/status)
+   -> Homepage customapi widget (fetches the page)
+   -> custom.js + custom.css (restyle what the widget drew)
+   -> the card
+```
+**The status script** runs all the time. A loop in the background asks the source for fresh data every few seconds, tidies it (clear labels, rounded numbers, a list packed into one text field like `U,disk1,36;W,disk2,57`) and keeps the latest copy in memory. When Homepage asks, the script hands that copy back at once, so the card loads fast and a slow or sleeping source cannot freeze it.
+
+**Why not let Homepage call the source directly?** Secrets stay in one place (the script's env file, not the Homepage config); Homepage gets simple, clean data instead of a huge raw answer; and when a source changes, you fix one script, not every widget.
+
+**Safety nets** (the full rules are in [AGENTS.md](AGENTS.md), sections 4, 6 and 7):
+- The last good value is kept for a while; if there is none, the card shows "n/a", never a fake number like -1 (the TrueNAS lesson: an all-zero newest row once made the temperature vanish).
+- Read-only: GET requests only, with a read-only credential.
+- Secrets come from a root-only env file loaded by systemd; only the variable names are in `env.example`.
+- Errors are quiet: only the error class name is published, never a URL or key.
+- The script listens on localhost or a private network, never the internet.
+
+**Checking one** (replace the port with yours):
+```
+curl -s http://127.0.0.1:8700/status          # is the JSON right?
+systemctl status fake-status                  # is it running?
+journalctl -u fake-status -n 30               # what did it say?
+```
+If the JSON is right and the card is wrong, the problem is the widget `label:` or the CSS/JS, not the script: see Troubleshooting below.
+
 ## Files
 | File | What it does |
 |---|---|
