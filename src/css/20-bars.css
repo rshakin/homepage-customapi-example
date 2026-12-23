@@ -1,0 +1,8 @@
+/* CPU / Mem / Temp: a bar under the value, its width comes from --hx-pct and its colour from data-level (both set by custom.js) */
+.hx-meter { position: relative; padding-bottom: 8px; }
+.hx-meter::after { content: ""; position: absolute; left: 12%; bottom: 2px; height: 3px; width: var(--hx-pct, 0%); max-width: 76%; border-radius: 2px;
+  background: var(--hx-ok); transition: width .4s; }
+.hx-meter[data-level="warn"]::after { background: var(--hx-warn); }
+.hx-meter[data-level="crit"]::after { background: var(--hx-crit); }
+.hx-meter[data-level="warn"] .service-block-value { color: var(--hx-warn); }
+.hx-meter[data-level="crit"] .service-block-value { color: var(--hx-crit); }

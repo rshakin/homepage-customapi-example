@@ -1,0 +1,12 @@
+- type: customapi
+  url: http://127.0.0.1:8703/status
+  refreshInterval: 10000
+  mappings:
+    - { field: gws, label: Gateways, format: text }
+- type: customapi
+  url: http://127.0.0.1:8703/status
+  refreshInterval: 10000
+  mappings:
+    - { field: cpu, label: CPU, format: float, suffix: "%" }
+    - { field: mem, label: Mem, format: float, suffix: "%" }
+    - { field: temp, label: Temp, format: number, suffix: " °C" }

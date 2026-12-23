@@ -1,0 +1,15 @@
+[Unit]
+Description=Fake status service for the Homepage example
+After=network.target
+
+[Service]
+ExecStart=/usr/bin/python3 /opt/fake-status/fake-status.py
+Environment=HOST=127.0.0.1 PORT=8700
+DynamicUser=yes
+Restart=on-failure
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+
+[Install]
+WantedBy=multi-user.target

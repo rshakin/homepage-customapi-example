@@ -1,0 +1,22 @@
+[Unit]
+Description=smartctl status endpoint for Homepage (read-only, example)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/bin/python3 /opt/smartctl-status/smartctl-status.py
+EnvironmentFile=-/etc/smartctl-status.env
+Environment=HOST=127.0.0.1 PORT=8705
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+Restart=on-failure
+CapabilityBoundingSet=CAP_SYS_RAWIO CAP_SYS_ADMIN
+AmbientCapabilities=CAP_SYS_RAWIO CAP_SYS_ADMIN
+PrivateDevices=no
+DynamicUser=no
+User=root
+
+[Install]
+WantedBy=multi-user.target

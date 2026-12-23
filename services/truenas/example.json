@@ -1,0 +1,2 @@
+{"drives": "U,nvme0n1,36,500,0;U,sda,41,8002,0;W,sdb,52,8002,0;D,sdc,-1,8002,0", "pool": "tank", "pool_status": "ONLINE", "pool_used_pct": 54.2,
+ "cpu": 4.8, "cpu_temp": 47, "alerts": 0, "version": "25.10.0"}

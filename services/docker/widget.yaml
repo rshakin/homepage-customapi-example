@@ -1,0 +1,7 @@
+- type: customapi
+  url: http://127.0.0.1:8706/status
+  refreshInterval: 10000
+  mappings:
+    - { field: running, label: Running, format: number }
+    - { field: unhealthy, label: Unhealthy, format: number }
+    - { field: total, label: Total, format: number }

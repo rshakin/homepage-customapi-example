@@ -1,0 +1,24 @@
+# Try the card WITHOUT a GPU: same service, but it reads a saved nvidia-smi answer from fixtures/ instead of running nvidia-smi.
+#   docker compose -f docker-compose.demo.yml up -d      then open http://localhost:3000
+# FIXTURE=hot shows an invented busy, hot card:   FIXTURE=hot docker compose -f docker-compose.demo.yml up -d
+services:
+  gpu-status:
+    image: python:3.12-alpine
+    command: python /app/gpu_status.py
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "8701"
+      GPU_SMI_FIXTURE: /fixtures/${FIXTURE:-real}-reading.csv
+      GPU_APPS_FIXTURE: /fixtures/${FIXTURE:-real}-apps.csv
+      GPU_MASK_APPS: "1"
+    volumes: ["./gpu_status.py:/app/gpu_status.py:ro", "./fixtures:/fixtures:ro"]
+    ports: ["127.0.0.1:${STATUS_PORT:-8701}:8701"]
+    restart: unless-stopped
+  homepage:
+    image: ghcr.io/gethomepage/homepage:latest
+    ports: ["${HOMEPAGE_PORT:-3000}:3000"]
+    environment:
+      HOMEPAGE_ALLOWED_HOSTS: "*"
+    volumes: ["./config:/app/config"]
+    depends_on: [gpu-status]
+    restart: unless-stopped

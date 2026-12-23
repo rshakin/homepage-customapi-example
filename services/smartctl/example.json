@@ -1,0 +1,1 @@
+{"drives": "U,nvme0n1,38,500,3100;U,sda,41,8001,20100;W,sdb,57,8001,20100;D,sdc,-1,8001,18400", "count": 4, "hottest": 57, "failing": 0}

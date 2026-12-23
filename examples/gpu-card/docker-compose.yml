@@ -1,0 +1,35 @@
+# Option 2: gpu_status.py in a container next to Homepage. Needs the NVIDIA Container Toolkit on the host
+# (https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/) so that the container can see the GPU.
+# Notes on the nvidia part:
+#  - nvidia-smi is NOT in the image: the toolkit mounts it in when NVIDIA_DRIVER_CAPABILITIES includes "utility".
+#  - It is a glibc program, so use a Debian-based Python image (python:3.12-slim), not the alpine one.
+#  - The "deploy.resources.reservations.devices" block is the Compose way to ask for the GPU. Older setups use `runtime: nvidia`
+#    instead (needs the toolkit registered as a Docker runtime); use one or the other, not both.
+#  - Check first: docker run --rm --gpus all python:3.12-slim nvidia-smi   (should print the usual table)
+services:
+  gpu-status:
+    image: python:3.12-slim
+    command: python /app/gpu_status.py
+    environment:
+      HOST: "0.0.0.0"                       # inside the compose network only; the port below is published on 127.0.0.1 for curl
+      PORT: "8701"
+      NVIDIA_DRIVER_CAPABILITIES: utility   # just nvidia-smi, no compute
+      NVIDIA_VISIBLE_DEVICES: all
+    volumes: ["./gpu_status.py:/app/gpu_status.py:ro"]
+    ports: ["127.0.0.1:${STATUS_PORT:-8701}:8701"]
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu, utility]
+    restart: unless-stopped
+  homepage:
+    image: ghcr.io/gethomepage/homepage:latest
+    ports: ["${HOMEPAGE_PORT:-3000}:3000"]
+    environment:
+      HOMEPAGE_ALLOWED_HOSTS: "*"           # example only; list your real host names in production
+    volumes: ["./config:/app/config"]       # services.yaml, custom.js and custom.css are read from here
+    depends_on: [gpu-status]
+    restart: unless-stopped

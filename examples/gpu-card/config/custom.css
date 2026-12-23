@@ -1,0 +1,92 @@
+/* GPU card for Homepage. Loaded from the config folder together with custom.js. All our classes start with hx- so they cannot clash with
+   Homepage's own. Colours are variables so you can retheme in one place; the values are the ones from our real card. */
+:root {
+  --hxg-text: #e8eef7;      /* main text */
+  --hxg-mute: #8f9fb8;      /* labels, units */
+  --hxg-blue: #7fdcff;      /* load bar, "in use" figures */
+  --hxg-violet: #c89bff;    /* memory bar, GPU icon */
+  --hxg-ok: #3ddc84;        /* healthy */
+  --hxg-warn: #ff9a3d;      /* warm */
+  --hxg-crit: #ff5c5c;      /* too hot */
+  --hxg-line: rgba(255,255,255,.08);
+  --hxg-cell: rgba(255,255,255,.05);
+  --hxg-track: rgba(255,255,255,.12);
+}
+
+/* ---- the tile around the card (only tiles that contain our card are touched) ---- */
+li.service:has(.hx-gpu) .service-card { box-shadow: inset 0 0 0 1px var(--hxg-line); border-radius: 8px; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+li.service:has(.hx-gpu) .service-card > div { align-content: flex-start; }
+li.service[data-hx-level="crit"] .service-card { box-shadow: inset 0 0 0 1px rgba(255,92,92,.6); }   /* red outline when too hot */
+/* our own tile icon (a chip) instead of Homepage's icon */
+li.service:has(.hx-gpu) .service-icon { width: 46px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30' fill='none' stroke='%237fdcff' stroke-width='1.7'%3E%3Crect x='7' y='7' width='16' height='16' rx='3'/%3E%3Crect x='12' y='12' width='6' height='6' rx='1' fill='%23c89bff' stroke='none'/%3E%3Cpath d='M11 3v4M19 3v4M11 23v4M19 23v4M3 11h4M3 19h4M23 11h4M23 19h4'/%3E%3C/svg%3E") 8px center / 30px 30px no-repeat; }
+li.service:has(.hx-gpu) .service-icon > * { visibility: hidden; }
+li.service:has(.hx-gpu) .service-name { padding-left: 4px; font-size: 14px; font-weight: 600; line-height: 1.2; color: var(--hxg-text); }
+li.service:has(.hx-gpu) .service-description { line-height: 18px; font-size: 12px; font-weight: 400; color: var(--hxg-mute); }
+/* the pill sits in the tile header, right of the name: nothing between it and the tile may be a positioning box */
+li.service:has(.hx-gpu) .service-container, li.service:has(.hx-gpu) .service-block.hx-gpu-host { position: static; }
+/* Homepage's own label/value box becomes a transparent holder; its text is hidden because our card shows the numbers */
+.service-block.hx-gpu-host { min-width: 0; max-width: 100%; background: transparent !important; padding: 0 !important; margin: 0 4px 2px !important; }
+.service-block.hx-gpu-host .service-block-value, .service-block.hx-gpu-host .service-block-label { display: none; }
+
+/* ---- the card ---- */
+.hx-gpu { width: 100%; box-sizing: border-box; padding: 2px 2px 4px; text-align: left; color: var(--hxg-text); line-height: 1.5; font-weight: 400; }
+.hx-gpu [data-hx-gpu] { cursor: default; }
+/* health pill, top right */
+.hx-gpu-top { position: absolute; top: 18px; right: 11px; z-index: 11; max-width: 62%; }
+.hx-gpu-pill { display: block; font-size: 11.5px; line-height: 18px; font-weight: 700; padding: 1px 10px; border-radius: 999px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  color: var(--hxg-ok); border: 1px solid rgba(61,220,132,.5); background: rgba(61,220,132,.14); }
+.hx-gpu-pill.warn { color: var(--hxg-warn); border-color: rgba(255,154,61,.5); background: rgba(255,154,61,.14); }
+.hx-gpu-pill.crit { color: var(--hxg-crit); border-color: rgba(255,92,92,.5); background: rgba(255,92,92,.14); }
+/* the three bars: label | bar | figure */
+.hx-gpu-rows { font-size: 12px; }
+.hx-gpu-row { display: grid; grid-template-columns: 92px minmax(0, 1fr) 54px; gap: 8px; align-items: center; margin: 5px 4px; }
+.hx-gpu-row b { font-weight: 600; }
+.hx-gpu-row em { font-style: normal; text-align: right; color: var(--hxg-blue); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hx-gpu-row.mem em { color: var(--hxg-violet); }                                 /* video memory is violet, the rest blue */
+.hx-gpu-bar { height: 7px; border-radius: 4px; background: var(--hxg-track); overflow: hidden; }
+.hx-gpu-bar i { display: block; height: 100%; background: var(--hxg-blue); transition: width .4s; }
+.hx-gpu-row.mem .hx-gpu-bar i { background: var(--hxg-violet); }
+@media (prefers-reduced-motion: reduce) { .hx-gpu-bar i { transition: none; } }
+/* chips: temperatures coloured by level (ok green, warn amber, crit red), video engines blue, state grey */
+.hx-gpu-chips { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 3px; margin: 8px 1px; }
+.hx-gpu-chip { font-size: 10.5px; padding: 2px 4px; border-radius: 5px; background: rgba(255,255,255,.05); color: var(--hxg-mute); white-space: nowrap; }
+.hx-gpu-chip b { font-weight: 600; color: var(--hxg-ok); font-variant-numeric: tabular-nums; }
+.hx-gpu-chip.warn b { color: var(--hxg-warn); }
+.hx-gpu-chip.crit b { color: var(--hxg-crit); }
+.hx-gpu-chip.use b { color: var(--hxg-blue); }
+.hx-gpu-chip.none b { color: var(--hxg-mute); }
+/* three equal cells: icon and figure, name under it */
+.hx-gpu-cells { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin: 0 1px 8px; }
+.hx-gpu-cell { display: grid; grid-template-columns: auto auto; justify-content: center; align-content: center; align-items: center; padding: 5px 2px 4px; border-radius: 7px; background: var(--hxg-cell); min-width: 0; white-space: nowrap; }
+.hx-gpu-cell .hx-gpu-ico { width: 14px; height: 14px; margin-right: 5px; background: var(--hxg-blue);
+  -webkit-mask: var(--hxg-icon) center / contain no-repeat; mask: var(--hxg-icon) center / contain no-repeat; }
+.hx-gpu-cell b { font-size: 13px; line-height: 18px; font-weight: 600; color: var(--hxg-text); font-variant-numeric: tabular-nums; }
+.hx-gpu-cell.mhz b::after { content: " MHz"; font-size: 10px; font-weight: 400; color: var(--hxg-mute); }
+.hx-gpu-cell .hx-gpu-w { grid-column: 1 / -1; grid-row: 2; justify-self: center; font-style: normal; font-size: 10.5px; line-height: 14px; color: var(--hxg-mute); }
+/* icons are masks, so their colour is the background colour. Fan (real icon), chip and memory modules (same style) */
+.hx-gpu-cell.fan  { --hxg-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 12C8 10 8 2 13 2s4 7-1 10zM12 12c2-4 10-4 10 1s-7 4-10-1zM12 12c4 2 4 10-1 10s-4-7 1-10zM12 12c-2 4-10 4-10-1s7-4 10 1z'/%3E%3C/svg%3E"); }
+.hx-gpu-cell.core { --hxg-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M7 5h10a2 2 0 012 2v10a2 2 0 01-2 2H7a2 2 0 01-2-2V7a2 2 0 012-2zm3 4v6h4V9zM9 1h2v3H9zm4 0h2v3h-2zM9 20h2v3H9zm4 0h2v3h-2zM1 9h3v2H1zm0 4h3v2H1zM20 9h3v2h-3zm0 4h3v2h-3z'/%3E%3C/svg%3E"); }
+.hx-gpu-cell.mem  { --hxg-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M2 6h20v9H2zm3 3v3h3V9zm5 0v3h3V9zm5 0v3h3V9zM4 17h2v3H4zm4 0h2v3H8zm4 0h2v3h-2zm4 0h2v3h-2z'/%3E%3C/svg%3E"); }
+.hx-gpu-cell.core .hx-gpu-ico, .hx-gpu-cell.mem .hx-gpu-ico { background: var(--hxg-violet); }
+/* footer line: the card's name */
+.hx-gpu-foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; border-top: 1px solid var(--hxg-line); padding-top: 7px; font-size: 11.5px; color: var(--hxg-mute); }
+.hx-gpu-foot span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+
+/* ---- the hover popup (one shared box, built by custom.js, appended to <body>) ---- */
+.hx-gtip { position: fixed; z-index: 99999; pointer-events: none; opacity: 0; transition: opacity .12s ease; left: 0; top: 0; }
+.hx-gtip.on { opacity: 1; }
+.hx-gtip-box { min-width: 260px; padding: 10px 12px; border-radius: 12px; font: 12px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif; color: #eef8ff;
+  background: linear-gradient(rgba(110,185,255,.14), rgba(110,185,255,.14)), rgba(10,14,22,.94);
+  border: 1px solid rgba(255,255,255,.14); box-shadow: 0 10px 30px rgba(0,0,0,.5); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.hx-gtip-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; padding-bottom: 7px; border-bottom: 1px solid rgba(255,255,255,.10); }
+.hx-gtip-title { font-weight: 700; font-size: 13px; }
+.hx-gtip-badge { margin-left: auto; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; letter-spacing: .06em; }
+.hx-gtip-badge.up   { background: rgba(46,204,113,.18); color: #2ecc71; border: 1px solid rgba(46,204,113,.45); }
+.hx-gtip-badge.warm { background: rgba(255,179,107,.14); color: #ffb36b; border: 1px solid rgba(255,179,107,.5); }
+.hx-gtip-badge.hot  { background: rgba(255,92,92,.16); color: #ff5c5c; border: 1px solid rgba(255,92,92,.55); }
+.hx-gtip-line { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
+.hx-gtip-k { white-space: nowrap; min-width: 56px; color: #9fb4c8; }
+.hx-gtip-v { margin-left: auto; font-variant-numeric: tabular-nums; text-align: right; min-width: 62px; }
+.hx-gtip-line.bad .hx-gtip-v { color: #ff5c5c; font-weight: 700; }
+.hx-gtip-sub { margin: 8px 0 3px; font-size: 10px; letter-spacing: .09em; text-transform: uppercase; color: #7fdcff; }
+.hx-gtip-foot { margin-top: 7px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,.08); font-size: 10px; color: #7f93a8; text-align: center; }

@@ -1,0 +1,12 @@
+/* custom.css is built from src/css/*.css in file-name order (later rules win). Our classes all start with hx- so they cannot clash with Homepage's. */
+:root { --hx-ok: #34c77b; --hx-warn: #f0a93b; --hx-crit: #ef5b5b; --hx-off: #6b7280; }
+.hx-tip { position: absolute; z-index: 9999; display: none; pointer-events: none; min-width: 170px; padding: 10px 12px; border-radius: 8px;
+  background: #0f172a; color: #e5e7eb; border: 1px solid #334155; box-shadow: 0 8px 24px rgba(0,0,0,.45); font-size: 12px; }
+.hx-tipbox { display: grid; gap: 6px; }
+.hx-tipbox b { font-size: 13px; margin-right: 8px; }
+.hx-row { display: flex; justify-content: space-between; gap: 16px; color: #9ca3af; }
+.hx-row span:last-child { color: #e5e7eb; }
+.hx-st { font-size: 10px; text-transform: uppercase; letter-spacing: .06em; }
+.hx-st.hx-ok { color: var(--hx-ok); } .hx-st.hx-warn { color: var(--hx-warn); } .hx-st.hx-down { color: var(--hx-off); }
+.hx-bar { height: 4px; border-radius: 2px; background: #1e293b; overflow: hidden; }
+.hx-bar i { display: block; height: 100%; background: var(--hx-ok); }

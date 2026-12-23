@@ -1,0 +1,13 @@
+# Two widgets on one tile: the guests row (packed text) and the numbers.
+- type: customapi
+  url: http://127.0.0.1:8701/status
+  refreshInterval: 15000
+  mappings:
+    - { field: guests, label: Guests, format: text }
+- type: customapi
+  url: http://127.0.0.1:8701/status
+  refreshInterval: 15000
+  mappings:
+    - { field: running, label: Running, format: number }
+    - { field: nodes_online, label: Nodes, format: number }
+    - { field: storage_max_pct, label: Storage, format: float, suffix: "%" }

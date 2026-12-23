@@ -1,0 +1,15 @@
+# One tile, one customapi widget. Homepage fetches the URL; custom.js finds the value box by its LABEL ("GPU") and draws the card.
+# Put this under a group of your own (the group name here is only an example).
+- Hardware:
+    - GPU server:                          # the name shown in the tile header
+        icon: mdi-expansion-card           # hidden by custom.css (our own chip icon is drawn instead); Homepage still wants some icon
+        description: Graphics card
+        widgets:
+          - type: customapi
+            url: http://gpu-status:8701/gpu          # compose service name; with the systemd unit use http://127.0.0.1:8701/gpu
+            refreshInterval: 5000                    # milliseconds; the service caches nvidia-smi for 2 s
+            mappings:
+              - field: card                          # ONE text field with every number packed in (see gpu_status.py pack())
+                label: GPU                           # custom.js looks for exactly this label
+                format: text
+# Second GPU? Add a second tile with url: http://gpu-status:8701/gpu?gpu=1 and the same label.

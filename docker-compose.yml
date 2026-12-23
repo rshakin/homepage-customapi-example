@@ -1,0 +1,16 @@
+# Homepage + the fake status service, nothing else. Open http://localhost:3000 (or the machine's address).
+services:
+  fake-status:
+    image: python:3.12-alpine
+    command: python /app/fake-status.py
+    environment: {HOST: "0.0.0.0", PORT: "8700"}
+    volumes: ["./fake-status/fake-status.py:/app/fake-status.py:ro"]
+    restart: unless-stopped
+  homepage:
+    image: ghcr.io/gethomepage/homepage:latest
+    ports: ["3000:3000"]
+    environment:
+      HOMEPAGE_ALLOWED_HOSTS: "*"          # example only; list your real host names in production
+    volumes: ["./config:/app/config"]      # services.yaml, custom.js and custom.css are read from here
+    depends_on: [fake-status]
+    restart: unless-stopped

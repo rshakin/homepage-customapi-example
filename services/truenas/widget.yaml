@@ -1,0 +1,13 @@
+- type: customapi
+  url: http://127.0.0.1:8702/status
+  refreshInterval: 30000
+  mappings:
+    - { field: drives, label: Drives, format: text }
+- type: customapi
+  url: http://127.0.0.1:8702/status
+  refreshInterval: 30000
+  mappings:
+    - { field: cpu, label: CPU, format: float, suffix: "%" }
+    - { field: cpu_temp, label: Temp, format: number, suffix: " °C" }
+    - { field: pool_used_pct, label: Pool, format: float, suffix: "%" }
+    - { field: alerts, label: Alerts, format: number }

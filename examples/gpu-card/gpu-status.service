@@ -1,0 +1,24 @@
+# systemd unit for gpu_status.py (option 1: run it on the machine that has the GPU).
+#   sudo install -d /opt/gpu-status && sudo install -m 755 gpu_status.py /opt/gpu-status/
+#   sudo cp gpu-status.service /etc/systemd/system/ && sudo systemctl daemon-reload && sudo systemctl enable --now gpu-status
+# It needs no root: nvidia-smi can be run by any user, so we use a throwaway one (DynamicUser).
+# Listening on 127.0.0.1 is enough when Homepage runs on the same machine as a normal install. If Homepage runs in Docker on this
+# machine, set HOST to the docker bridge address (usually 172.17.0.1) or to 0.0.0.0 and firewall the port to your LAN.
+[Unit]
+Description=GPU status for the Homepage card (read-only)
+After=network.target
+
+[Service]
+Environment=HOST=127.0.0.1
+Environment=PORT=8701
+ExecStart=/usr/bin/python3 /opt/gpu-status/gpu_status.py
+DynamicUser=yes
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

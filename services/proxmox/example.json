@@ -1,0 +1,2 @@
+{"guests": "U,web,100,pve1,3.2,812,2048,lxc;U,files,101,pve1,0.8,420,1024,lxc;D,test-vm,200,pve2,0.0,0,4096,qemu",
+ "running": 2, "total": 3, "nodes_online": 2, "nodes_total": 2, "storage_max_pct": 61.4, "version": "8.4.1"}

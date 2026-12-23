@@ -1,0 +1,8 @@
+title: Example
+theme: dark
+color: slate
+useEqualHeights: true
+layout:
+  Demo:
+    style: row
+    columns: 3

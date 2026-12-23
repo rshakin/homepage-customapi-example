@@ -1,0 +1,11 @@
+- type: customapi
+  url: http://127.0.0.1:8705/status
+  refreshInterval: 60000
+  mappings:
+    - { field: drives, label: Drives, format: text }      # drawn as squares by the "Drives" block in custom.js
+- type: customapi
+  url: http://127.0.0.1:8705/status
+  refreshInterval: 60000
+  mappings:
+    - { field: hottest, label: Temp, format: number, suffix: " °C" }
+    - { field: failing, label: Failing, format: number }

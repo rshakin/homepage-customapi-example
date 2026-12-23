@@ -1,0 +1,30 @@
+# One tile with three customapi widgets. They all read the same URL; Homepage fetches it for you and draws one value box per mapping.
+# custom.js then finds those boxes in the page (by their LABEL) and restyles them. It never fetches anything itself.
+- Demo:
+    - Example NAS:
+        icon: mdi-server
+        description: Invented data
+        widgets:
+          - type: customapi
+            url: http://fake-status:8700/status    # compose service name; with the systemd unit use http://127.0.0.1:8700/status
+            refreshInterval: 5000
+            mappings:
+              - field: drives          # one text field: "U,nvme0,36,500,3100;W,sdb,57,8000,20100;..."
+                label: Drives          # custom.js looks for this label
+                format: text
+          - type: customapi                        # a second widget on the same URL = its own row, so the drive squares get the full tile width
+            url: http://fake-status:8700/status
+            refreshInterval: 5000
+            mappings:
+              - field: cpu
+                label: CPU
+                format: float
+                suffix: "%"
+              - field: mem
+                label: Mem
+                format: float
+                suffix: "%"
+              - field: temp
+                label: Temp            # custom.js colours this one by value
+                format: number
+                suffix: " °C"

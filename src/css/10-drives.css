@@ -1,0 +1,9 @@
+/* Drives: hide the raw text Homepage drew, show our squares instead */
+.hx-has-drives { display: flex; flex-direction: column; align-items: center; }
+.hx-has-drives .service-block-value { display: none; }
+.hx-drives { order: -1; display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; padding: 6px 0; }
+.hx-drive { width: 30px; height: 30px; border-radius: 6px; display: grid; place-items: center; font-size: 11px; font-weight: 600; color: #06210f; cursor: default;
+  background: var(--hx-ok); transition: transform .12s; }
+.hx-drive:hover { transform: translateY(-2px); }
+.hx-drive.hx-warn { background: var(--hx-warn); color: #2b1a00; }
+.hx-drive.hx-down { background: transparent; border: 2px dashed var(--hx-off); color: var(--hx-off); }
