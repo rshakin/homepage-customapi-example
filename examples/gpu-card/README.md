@@ -38,18 +38,16 @@ fan and clock cells, and a hover popup with every figure plus the programs using
 9. **Second GPU.** Add another tile with `url: .../gpu?gpu=1`.
 10. **Hide program names** (if the dashboard is shown to others): set `GPU_MASK_APPS=1` for the service.
 
-## How it works (short)
-Homepage's `customapi` widget fetches `/gpu` itself and prints one value box (label `GPU`, value = the packed `card` text). `custom.js` only reads that box
-and draws the card beside it; it never fetches anything. Homepage rewrites the value after each refresh; a MutationObserver redraws, ignoring its own edits (`hx-own`) and doing nothing when the numbers are unchanged. Colours and thresholds: the variables at the top of `custom.css` and `LIMITS` in `custom.js`.
+## How it works
+Same mechanism as the main example, explained once in the [main README](../../README.md) ("How the JS gets its data"): Homepage fetches `/gpu`, `custom.js` reads the value box labelled `GPU` and draws the card, a MutationObserver redraws it (guards: class `hx-own`, `data-sig`). The helpers (`el`, `setAttr`, the observer) are the same pattern as `src/js/00-core.js`, kept inline here so this folder's `custom.js` works alone with no build step. Thresholds and colours: [AGENTS.md](../../AGENTS.md) section 8.
 
 ## Troubleshooting
-1. **Tile shows "API Error" or nothing:** run the curl from step 4 FROM the machine/container running Homepage (`docker compose exec homepage wget -qO- http://gpu-status:8701/gpu`). A `503` means `nvidia-smi` failed inside the service (driver, or container without GPU access).
-2. **Plain text like `NVIDIA...|0|1412|...` instead of the card:** `custom.js` did not run. Check that it is in the same folder as `services.yaml`, hard reload, and look at F12 > Console for a red error. The label in `services.yaml` must be exactly `GPU`.
-3. **Card looks unstyled:** `custom.css` is missing or cached. Network tab: both files must load with status 200.
-4. **Docker: `nvidia-smi: not found` or `could not select device driver`:** the NVIDIA Container Toolkit is not installed or not registered with Docker; use a Debian-based image (not alpine) for the service.
-5. **VRAM temperature shows `n/a`:** normal, many cards do not report it (`temperature.memory` is `N/A`). The popup and pill then use the core temperature only.
+Generic problems (label mismatch, cache, console errors, mixed content, observer loops): [main README](../../README.md#troubleshooting). GPU-specific:
+
+- **Tile shows "API Error" or nothing:** run the curl from step 4 FROM the machine/container running Homepage (`docker compose exec homepage wget -qO- http://gpu-status:8701/gpu`). A `503` means `nvidia-smi` failed inside the service (driver, or container without GPU access).
+- **Docker: `nvidia-smi: not found` or `could not select device driver`:** the NVIDIA Container Toolkit is not installed or not registered with Docker; use a Debian-based image (not alpine) for the service.
+- **VRAM temperature shows `n/a`:** normal, many cards do not report it (`temperature.memory` is `N/A`). The popup and pill then use the core temperature only.
 
 ## Notes
 - The service is read-only and has no control endpoints. Keep it on `127.0.0.1` or the container network; do not expose it to the internet.
 - Tested with Homepage v2.11.0 (Docker, 2026-12-22) in a Chromium-based browser, with the saved real reading and an invented hot one. A live run on a machine with the service reading `nvidia-smi` directly was not done in the test container (the test host has no GPU); the service was checked against a real `nvidia-smi` answer.
-- Homepage class names (`.service-block`, `-label`, `-value`) can change between versions; if the card stops appearing after an update, check them in F12 and adjust `apply()` in `custom.js`.

@@ -1,3 +1,4 @@
+# Install: copy docker-status.py and ../statuslib.py into /opt/docker-status/, values into /etc/docker-status.env (root, 600), then systemctl enable --now docker-status
 [Unit]
 Description=docker status endpoint for Homepage (read-only, example)
 After=network-online.target

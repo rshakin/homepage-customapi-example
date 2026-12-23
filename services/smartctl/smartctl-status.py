@@ -8,12 +8,11 @@ The text format is exactly what the "Drives" block of this repo's custom.js draw
 Env: SMARTCTL (default smartctl), WARM_C (default 50), SKIP (comma list of device names to ignore, e.g. "sr0"), HOST, PORT.
 `-n standby` keeps sleeping disks asleep (smartctl exits 2 and the drive is shown as D with temp -1 instead of spinning it up).
 """
-import json, os, subprocess, threading, time
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import json, os, subprocess, sys, time
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # statuslib.py: next to this file once installed, one folder up in the repo
+from statuslib import serve
 
 SMART = os.environ.get("SMARTCTL", "smartctl"); WARM = float(os.environ.get("WARM_C", "50")); SKIP = set(filter(None, os.environ.get("SKIP", "").split(",")))
-HOST, PORT = os.environ.get("HOST", "127.0.0.1"), int(os.environ.get("PORT", "8705"))
-_cache = {"data": {"error": "starting"}}
 
 
 def run(args):
@@ -40,23 +39,5 @@ def build():
     return {"drives": ";".join("%s,%s,%d,%d,%s" % r for r in rows), "count": len(rows), "hottest": max(temps or [-1]), "failing": sum(1 for r in rows if r[0] == "W" and r[2] < WARM)}
 
 
-def refresh_loop():
-    while True:
-        try: _cache["data"] = build()
-        except Exception as e: _cache["data"] = {"error": type(e).__name__}
-        time.sleep(60)               # drive temperatures change slowly: one pass a minute is plenty and avoids waking disks
-
-
-class H(BaseHTTPRequestHandler):
-    def do_GET(self):
-        body = _cache["data"] if self.path.startswith("/status") else {"ok": True} if self.path.startswith("/health") else None
-        if body is None: self.send_error(404); return
-        data = json.dumps(body).encode()
-        self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Content-Length", str(len(data))); self.end_headers(); self.wfile.write(data)
-
-    def log_message(self, *a): pass
-
-
 if __name__ == "__main__":
-    threading.Thread(target=refresh_loop, daemon=True).start()
-    ThreadingHTTPServer((HOST, PORT), H).serve_forever()
+    serve(build, 8705, interval=60)

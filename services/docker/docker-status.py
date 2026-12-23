@@ -8,12 +8,12 @@ GET /status -> flat JSON:
   running, total, unhealthy, version
 CPU % is computed between two polls (the stats call itself gives only counters).
 """
-import http.client, json, os, socket, threading, time, urllib.parse
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import http.client, json, os, socket, sys, time, urllib.parse
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # statuslib.py: next to this file once installed, one folder up in the repo
+from statuslib import clean, serve
 
 SOCK = os.environ.get("DOCKER_SOCKET", "/var/run/docker.sock"); URL = os.environ.get("DOCKER_URL", "")
-HOST, PORT = os.environ.get("HOST", "127.0.0.1"), int(os.environ.get("PORT", "8706"))
-_cache = {"data": {"error": "starting"}}; _prev = {}
+_prev = {}
 
 
 class UnixConn(http.client.HTTPConnection):
@@ -29,9 +29,6 @@ def get(path):
     c.request("GET", path); r = c.getresponse(); body = r.read(); c.close()
     if r.status != 200: raise RuntimeError("HTTP %d" % r.status)
     return json.loads(body)
-
-
-def clean(s): return str(s).replace(",", " ").replace(";", " ").strip()
 
 
 def cpu_pct(cid, st):
@@ -61,23 +58,5 @@ def build():
             "unhealthy": sum(1 for r in rows if r[0] == "W"), "version": (get("/version") or {}).get("Version", "?")}
 
 
-def refresh_loop():
-    while True:
-        try: _cache["data"] = build()
-        except Exception as e: _cache["data"] = {"error": type(e).__name__}
-        time.sleep(10)
-
-
-class H(BaseHTTPRequestHandler):
-    def do_GET(self):
-        body = _cache["data"] if self.path.startswith("/status") else {"ok": True} if self.path.startswith("/health") else None
-        if body is None: self.send_error(404); return
-        data = json.dumps(body).encode()
-        self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Content-Length", str(len(data))); self.end_headers(); self.wfile.write(data)
-
-    def log_message(self, *a): pass
-
-
 if __name__ == "__main__":
-    threading.Thread(target=refresh_loop, daemon=True).start()
-    ThreadingHTTPServer((HOST, PORT), H).serve_forever()
+    serve(build, 8706, interval=10)

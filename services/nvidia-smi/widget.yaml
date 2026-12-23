@@ -1,8 +1,0 @@
-- type: customapi
-  url: http://127.0.0.1:8704/status
-  refreshInterval: 5000
-  mappings:
-    - { field: util, label: GPU, format: number, suffix: "%" }
-    - { field: temp, label: Temp, format: number, suffix: " °C" }
-    - { field: mem_pct, label: VRAM, format: float, suffix: "%" }
-    - { field: power, label: Power, format: number, suffix: " W" }

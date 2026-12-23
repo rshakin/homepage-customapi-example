@@ -14,8 +14,9 @@ All data is invented, except that the GPU example (`examples/gpu-card/fixtures/r
 | `config/settings.yaml` | Minimal title/theme/layout. |
 | `config/custom.js`, `config/custom.css` | What Homepage loads. GENERATED from `src/` by `build.py` (committed so it works without building). |
 | `src/js/*.js`, `src/css/*.css`, `build.py` | The fragments (see below). |
-| `CLAUDE.md`, `AGENTS.md`, `docs/AI-PROMPTS.md` | Instructions and copy-paste prompts for AI helpers (Claude Code, ChatGPT, Codex, others). |
-| `services/<name>/`, `docs/endpoints/` | Generic status-service examples (Proxmox, TrueNAS, pfSense, nvidia-smi, smartctl, Docker) with API notes, read-only token steps and gotchas. Index: [docs/endpoints/README.md](docs/endpoints/README.md). |
+| `AGENTS.md`, `CLAUDE.md`, `docs/AI-PROMPTS.md` | `AGENTS.md` is the complete instruction file for any AI agent; `CLAUDE.md` adds Claude Code tips; the prompts file has three copy-paste prompts. |
+| `examples/gpu-card/` | A complete, self-contained GPU card (single custom.js, no build step) with its own README, fixtures and demo mode. |
+| `services/<name>/`, `docs/endpoints/` | Generic status-service examples (Proxmox, TrueNAS, pfSense, smartctl, Docker; the GPU example is `examples/gpu-card`) with API notes, read-only token steps and gotchas. Index: [docs/endpoints/README.md](docs/endpoints/README.md). The shared server code is `services/statuslib.py`. |
 | `LICENSE` | MIT. |
 
 ## Run it (3 commands)
@@ -34,16 +35,13 @@ Without Docker for the fake service: copy `fake-status/` to `/opt/fake-status/`,
 5. **Redraw after each refresh.** Homepage is a React app: on every refresh it rewrites the value text. A `MutationObserver` on the page calls `apply()` again (batched with `requestAnimationFrame`). Two rules keep it from looping: our own elements carry the class `hx-own` and the observer ignores changes inside them, and we write attributes or styles only when the value actually changed (`setAttr`, `setVar`; the drive row also compares a `data-sig` copy of the text).
 
 ## Add a second tile
-1. Add a service in `services.yaml` with a `customapi` widget and a `label:` (for example `Fans`).
-2. Add a fragment `src/js/30-fans.js` that calls `registerBlock(function (c) { if (!/^fans$/i.test(c.label)) return; ... })`. `c.text` is the value, `c.b` the box.
-3. Add `src/css/30-fans.css` if it needs styles, run `python3 build.py`, reload the page (custom.js is cached by the browser; hard reload).
+Full recipe (status service, unit, widget, JS block, CSS, build, deploy and rollback): [AGENTS.md](AGENTS.md), section 4. In short: add a widget with a `label:`, a fragment `src/js/30-name.js` that calls `registerBlock(...)` for that label, run `python3 build.py`, hard reload.
 
 ## The fragment and build idea
 - Keep one small file per widget in `src/js` and `src/css`; the number in the file name is the order.
 - `build.py` joins them byte for byte into `config/custom.js` and `config/custom.css`. Nothing is added.
 - All JS fragments form ONE closure: `00-core.js` opens it (helpers, `registerBlock`, `apply`), `90-tail.js` closes it (observer). A fragment alone is not valid JS.
-- Edit fragments, never the built files; run `node --check config/custom.js` after building.
-- Many people can work on separate widgets without touching each other's files.
+- Edit fragments, never the built files. Many people can work on separate widgets without touching each other's files.
 
 ## Why it survives Homepage updates
 Everything lives in your `config/` folder, which Homepage never overwrites, and the Homepage image itself is not patched. The script depends only on three public things: the `.service-block` / `-label` / `-value` class names and the text Homepage prints. Every handler checks that its label and value shape match and quietly does nothing if not, so a markup change breaks one visual, not the dashboard. Our classes start with `hx-` so they cannot clash. After an update, look at the page once; if a class name was renamed, change it in `00-core.js` only.

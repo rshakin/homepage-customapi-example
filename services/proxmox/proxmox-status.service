@@ -1,3 +1,4 @@
+# Install: copy proxmox-status.py and ../statuslib.py into /opt/proxmox-status/, values into /etc/proxmox-status.env (root, 600), then systemctl enable --now proxmox-status
 [Unit]
 Description=proxmox status endpoint for Homepage (read-only, example)
 After=network-online.target

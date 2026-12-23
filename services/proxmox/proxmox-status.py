@@ -8,26 +8,21 @@ GET /status -> flat JSON:
 Env (names only; values live in the EnvironmentFile): PVE_URL (default https://pve.example.lan:8006), PVE_TOKEN_ID, PVE_TOKEN_SECRET,
 PVE_CA_FILE (optional CA to trust) or PVE_VERIFY_TLS=0 (lab only), HOST, PORT.
 """
-import json, os, ssl, threading, time, urllib.request
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import json, os, ssl, sys, time, urllib.request
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # statuslib.py: next to this file once installed, one folder up in the repo
+from statuslib import clean, serve
 
 BASE = os.environ.get("PVE_URL", "https://pve.example.lan:8006").rstrip("/") + "/api2/json"
 AUTH = "PVEAPIToken=%s=%s" % (os.environ.get("PVE_TOKEN_ID", ""), os.environ.get("PVE_TOKEN_SECRET", ""))
-HOST, PORT = os.environ.get("HOST", "127.0.0.1"), int(os.environ.get("PORT", "8701"))
 _ctx = ssl.create_default_context(cafile=os.environ.get("PVE_CA_FILE") or None)
 if os.environ.get("PVE_VERIFY_TLS", "1") == "0":
     _ctx.check_hostname = False; _ctx.verify_mode = ssl.CERT_NONE
-_cache = {"at": 0, "data": {"error": "starting"}}
 
 
 def get(path):
     req = urllib.request.Request(BASE + path, headers={"Authorization": AUTH})
     with urllib.request.urlopen(req, context=_ctx, timeout=15) as r:
         return json.load(r)["data"]
-
-
-def clean(s):      # the packed text uses , ; as separators, so they must never appear in a name
-    return str(s).replace(",", " ").replace(";", " ").strip()
 
 
 def build():
@@ -43,23 +38,5 @@ def build():
             "version": (get("/version") or {}).get("version", "?")}
 
 
-def refresh_loop():
-    while True:
-        try: _cache.update(at=time.time(), data=build())
-        except Exception as e: _cache.update(at=time.time(), data={"error": type(e).__name__})   # never put the exception text in output: it can hold URLs
-        time.sleep(15)
-
-
-class H(BaseHTTPRequestHandler):
-    def do_GET(self):
-        body = _cache["data"] if self.path.startswith("/status") else {"ok": True} if self.path.startswith("/health") else None
-        if body is None: self.send_error(404); return
-        data = json.dumps(body).encode()
-        self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Content-Length", str(len(data))); self.end_headers(); self.wfile.write(data)
-
-    def log_message(self, *a): pass
-
-
 if __name__ == "__main__":
-    threading.Thread(target=refresh_loop, daemon=True).start()
-    ThreadingHTTPServer((HOST, PORT), H).serve_forever()
+    serve(build, 8701, interval=15)

@@ -1,3 +1,4 @@
+# Install: copy pfsense-status.py and ../statuslib.py into /opt/pfsense-status/, values into /etc/pfsense-status.env (root, 600), then systemctl enable --now pfsense-status
 [Unit]
 Description=pfsense status endpoint for Homepage (read-only, example)
 After=network-online.target

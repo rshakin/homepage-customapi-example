@@ -8,12 +8,12 @@ GET /status -> flat JSON:
   pool, pool_status, pool_used_pct, cpu (percent), cpu_temp (C or null), alerts (warnings and above), version
 Env: TRUENAS_URL (default wss://truenas.example.lan/api/current), TRUENAS_API_KEY, TRUENAS_VERIFY_TLS=0 (lab: self-signed certificate), WARM_C, HOST, PORT.
 """
-import json, os, ssl, threading, time
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import json, os, ssl, sys, time
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # statuslib.py: next to this file once installed, one folder up in the repo
+from statuslib import serve
 
 URL = os.environ.get("TRUENAS_URL", "wss://truenas.example.lan/api/current"); KEY = os.environ.get("TRUENAS_API_KEY", "")
-WARM = float(os.environ.get("WARM_C", "50")); HOST, PORT = os.environ.get("HOST", "127.0.0.1"), int(os.environ.get("PORT", "8702"))
-_cache = {"data": {"error": "starting"}}; _last_temp = {"at": 0, "val": None}
+WARM = float(os.environ.get("WARM_C", "50")); _last_temp = {"at": 0, "val": None}
 
 
 def cpu_temp(rep, now=None):
@@ -76,23 +76,5 @@ def build():
         ws.close()
 
 
-def refresh_loop():
-    while True:
-        try: _cache["data"] = build()
-        except Exception as e: _cache["data"] = {"error": type(e).__name__}
-        time.sleep(30)
-
-
-class H(BaseHTTPRequestHandler):
-    def do_GET(self):
-        body = _cache["data"] if self.path.startswith("/status") else {"ok": True} if self.path.startswith("/health") else None
-        if body is None: self.send_error(404); return
-        data = json.dumps(body).encode()
-        self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Content-Length", str(len(data))); self.end_headers(); self.wfile.write(data)
-
-    def log_message(self, *a): pass
-
-
 if __name__ == "__main__":
-    threading.Thread(target=refresh_loop, daemon=True).start()
-    ThreadingHTTPServer((HOST, PORT), H).serve_forever()
+    serve(build, 8702, interval=30)

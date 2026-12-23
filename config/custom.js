@@ -69,7 +69,7 @@
     var level = temp ? (n >= 60 ? 'crit' : n >= 50 ? 'warn' : 'ok') : (n >= 90 ? 'crit' : n >= 75 ? 'warn' : 'ok');
     c.b.classList.add('hx-meter');
     setAttr(c.b, 'data-level', level);
-    setVar(c.b, '--hx-pct', Math.min(100, Math.max(0, temp ? n : n)) + '%');   // temp: 0-100 C maps straight onto the bar
+    setVar(c.b, '--hx-pct', Math.min(100, Math.max(0, n)) + '%');   // a temperature in C maps straight onto the bar (0-100 C)
   });
 
   // Homepage (React) re-renders the value boxes after every refresh. Watch the page and redraw, but ignore changes we made ourselves (class "hx-own"),
